@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
+/*
+  Our color palette. Tailwind turns every --color-* variable into utility classes:
+  --color-brand  ->  bg-brand, text-brand, border-brand ...
+*/
 @theme {
-   --color-page: #0b0d10;      /* page background */
+  --color-page: #0b0d10;      /* page background */
   --color-surface: #12161c;   /* cards and panels */
   --color-surface-2: #1a2029; /* inputs and hover states */
   --color-line: #232b36;      /* borders */
@@ -9,8 +13,9 @@
   --color-muted: #8b96a5;     /* secondary text */
 }
 
-body{
+body {
   background-color: var(--color-page);
   color: #e6e9ee;
-  font-family: system-ui, --apple-system, "Seoge UI", Roboto, sans-serif;
+  /* System fonts: nothing to download, works offline */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

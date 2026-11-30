@@ -1,29 +1,27 @@
-"use client"
+"use client";
 
-import { FORMAT_OPTIONS, GENRES, SORT_OPTIONS, STATUS_OPTIONS } from "@/lib/constants";
-import { SearchFilters } from "@/types/anime";
 import { useRouter } from "next/navigation";
-import React from "react";
+import { FORMAT_OPTIONS, GENRES, SORT_OPTIONS, STATUS_OPTIONS } from "@/lib/constants";
+import type { SearchFilters } from "@/types/anime";
 
 const fieldClass =
-  "mt-1 w-full rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-white outline-none focus:border-brand ";
+  "mt-1 w-full rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-white outline-none focus:border-brand";
 
 type SelectProps = {
   label: string;
   name: string;
-  value: string;
+  value: string; // the currently applied value
   options: readonly { value: string; label: string }[];
-  allLabel?: string;
+  allLabel?: string; // text for the "no filter" option; leave out for no such option
 };
 
-// Conponent for our select dropdowns
+// A labelled dropdown. Uncontrolled: it starts at `value` and the browser keeps track after that.
 function Select({ label, name, value, options, allLabel }: SelectProps) {
   return (
     <label className="block text-xs text-muted">
       {label}
       <select name={name} defaultValue={value} className={fieldClass}>
         {allLabel && <option value="">{allLabel}</option>}
-
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -33,37 +31,30 @@ function Select({ label, name, value, options, allLabel }: SelectProps) {
     </label>
   );
 }
-export const FilterPanel = ({ filters }: { filters: SearchFilters }) => {
 
+export default function FilterPanel({ filters }: { filters: SearchFilters }) {
   const router = useRouter();
 
-
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    //stop the browser from reloading the page
-    event.preventDefault();
+    event.preventDefault(); // stop the browser from reloading the page
 
-    console.log("the form is submnitted")
-    //FormData reads every input that has "name" attribute
+    // FormData reads every input that has a "name" attribute
     const formData = new FormData(event.currentTarget);
     const params = new URLSearchParams();
-
-    console.log(formData.keys)
-
-    for (const [key,value] of formData.entries()){
-      //only keepfilters the user actually filled (non empty filter, so the url stays short
-      if(typeof value === "string" && value.trim()!=="") params.set(key,value.trim())
+    for (const [key, value] of formData.entries()) {
+      // Only keep filters the user actually filled in, so the URL stays short
+      if (typeof value === "string" && value.trim() !== "") params.set(key, value.trim());
     }
-    
-    const query = params.toString();
-    router.push(query? `/?${query}`: "/")
 
+    // The URL is our state. BrowseView reads it and fetches new results.
+    // We don't copy "page", so every new search starts on page 1.
+    const query = params.toString();
+    router.push(query ? `/?${query}` : "/");
   }
+
   return (
-    <aside className="order-first self-start bg-surface p-4 border border-line rounded-lg lg:sticky lg:top-20 lg:order-0 ">
-      <h1 className="mb-4 border-l-2            border-brand text-sm font-semibold pl-3">
-        {" "}
-        Advanced search
-      </h1>
+    <aside className="order-first self-start rounded-lg border border-line bg-surface p-4 lg:sticky lg:top-20 lg:order-none">
+      <h2 className="mb-4 border-l-2 border-brand pl-3 text-sm font-semibold">Advanced search</h2>
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <label className="block text-xs text-muted">
@@ -76,51 +67,25 @@ export const FilterPanel = ({ filters }: { filters: SearchFilters }) => {
           />
         </label>
 
-        <Select
-          label="Genre"
-          name="genre"
-          value={filters.genre}
-          allLabel="Any Genre"
-          options={GENRES.map((g) => ({ value: g, label: g }))}
-        />
+        <Select label="Genre" name="genre" value={filters.genre} options={GENRES.map((g) => ({ value: g, label: g }))} allLabel="Any genre" />
+        <Select label="Status" name="status" value={filters.status} options={STATUS_OPTIONS} allLabel="Any status" />
+        <Select label="Type" name="format" value={filters.format} options={FORMAT_OPTIONS} allLabel="Any type" />
+        <Select label="Sort by" name="sort" value={filters.sort} options={SORT_OPTIONS} />
 
-
-        <Select 
-        label="Status"
-        name="status"
-        value={filters.status}
-        allLabel="Any Status"
-        options ={STATUS_OPTIONS}
-        />
-
-        <Select 
-        label="Type"
-        name="format"
-        value={filters.format}
-        allLabel="Any Type"
-        options ={FORMAT_OPTIONS}
-        />
-
-        <Select 
-        label="Sort by"
-        name="sort"
-        value={filters.sort}
-        options ={SORT_OPTIONS}
-        />
-
-        {/* Buttons for submitting and resetting filters*/}
-
-        <button type="submit" className="w-full bg-brand text-black rounded-md py-2 text-sm font-semibold transition hover:brightness-110 cursor-pointer">
-          Filter Search
+        <button
+          type="submit"
+          className="w-full rounded-md bg-brand py-2 text-sm font-semibold text-black transition hover:brightness-110"
+        >
+          Filter search
         </button>
-
-        <button type="button" onClick={()=> router.push("/")
-        }
-        
-        className="w-full rounded-md border border-line py-2 text-sm text-muted transtion hover:text-white cursor-pointer">
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="w-full rounded-md border border-line py-2 text-sm text-muted transition hover:text-white"
+        >
           Reset
         </button>
       </form>
     </aside>
   );
-};
+}

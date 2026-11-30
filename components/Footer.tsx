@@ -1,10 +1,11 @@
-import React from 'react'
-
-export const Footer = () => {
+export default function Footer() {
   return (
-    <footer className=' border-t border-line py-6 text-center text-xs text-muted'>
-        Data from <a href="https://anilist.co" target='_blank' className='text-brand hover:underline'>Anilist</a>
-         . Built Live on YouTube
+    <footer className="border-t border-line py-6 text-center text-xs text-muted">
+      Data from{" "}
+      <a href="https://anilist.co" target="_blank" rel="noreferrer" className="text-brand hover:underline">
+        AniList
+      </a>{" "}
+      · Built live on YouTube
     </footer>
-  )
+  );
 }
